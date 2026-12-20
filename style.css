@@ -928,3 +928,38 @@ footer p {
         flex-direction: column;
     }
 }
+.contact form {
+    max-width: 600px;
+    margin: 40px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.contact input,
+.contact textarea {
+    width: 100%;
+    padding: 18px;
+    background: #10131c;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    color: white;
+    font-size: 16px;
+    outline: none;
+    font-family: inherit;
+}
+
+.contact input:focus,
+.contact textarea:focus {
+    border-color: #168cff;
+    box-shadow: 0 0 12px rgba(22,140,255,0.15);
+}
+
+.contact textarea {
+    resize: vertical;
+}
+
+.contact form button {
+    cursor: pointer;
+    align-self: flex-start;
+}
