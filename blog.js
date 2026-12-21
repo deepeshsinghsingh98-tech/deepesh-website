@@ -1,27 +1,39 @@
 document.addEventListener("DOMContentLoaded", () => {
   const loader = document.querySelector(".page-loader");
-  window.addEventListener("load", () => setTimeout(() => loader?.classList.add("loaded"), 300));
-  setTimeout(() => loader?.classList.add("loaded"), 1800);
-  const menuButton = document.querySelector(".menu-toggle");
+  window.addEventListener("load", () => window.setTimeout(() => loader?.classList.add("loaded"), 250));
+  window.setTimeout(() => loader?.classList.add("loaded"), 1800);
+
+  const menu = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".nav-links");
-  menuButton?.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(open));
+  menu?.addEventListener("click", () => {
+    const open = menu.getAttribute("aria-expanded") === "true";
+    menu.setAttribute("aria-expanded", String(!open));
+    nav?.classList.toggle("open", !open);
   });
-  nav?.querySelectorAll("a").forEach(a => a.addEventListener("click", () => nav.classList.remove("open")));
+  nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+    nav.classList.remove("open");
+    menu?.setAttribute("aria-expanded", "false");
+  }));
+
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
+
   const progress = document.querySelector(".scroll-progress");
-  const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (progress) progress.style.width = `${max > 0 ? scrollY / max * 100 : 0}%`;
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (progress) progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
   };
-  addEventListener("scroll", update, {passive:true}); update();
-  const buttons = document.querySelectorAll(".filter-button");
-  const cards = document.querySelectorAll(".article-card");
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  const buttons = document.querySelectorAll(".filter-btn");
+  const cards = document.querySelectorAll(".blog-card");
   buttons.forEach(button => button.addEventListener("click", () => {
-    buttons.forEach(b => b.classList.toggle("active", b === button));
+    buttons.forEach(item => item.classList.remove("is-active"));
+    button.classList.add("is-active");
     const filter = button.dataset.filter;
-    cards.forEach(card => card.classList.toggle("hidden", filter !== "all" && card.dataset.category !== filter));
+    cards.forEach(card => {
+      card.hidden = filter !== "all" && card.dataset.category !== filter;
+    });
   }));
 });

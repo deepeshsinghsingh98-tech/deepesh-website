@@ -1,80 +1,79 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const loader = document.querySelector(".page-loader");
-  window.addEventListener("load", () => setTimeout(() => loader?.classList.add("loaded"), 350));
-  setTimeout(() => loader?.classList.add("loaded"), 2200);
+    const loader = document.querySelector(".page-loader");
+    window.addEventListener("load", () => {
+        window.setTimeout(() => loader?.classList.add("loaded"), 350);
+    });
+    // Fallback in case a browser delays the load event.
+    window.setTimeout(() => loader?.classList.add("loaded"), 2200);
 
-  const menuButton = document.querySelector(".menu-toggle");
-  const nav = document.querySelector(".nav-links");
-  menuButton?.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuButton.setAttribute("aria-expanded", String(open));
-    menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  });
-  nav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    nav.classList.remove("open");
-    menuButton?.setAttribute("aria-expanded", "false");
-  }));
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      nav?.classList.remove("open");
-      menuButton?.setAttribute("aria-expanded", "false");
-    }
-  });
+    const header = document.querySelector(".site-header");
+    const backTop = document.querySelector(".back-top");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const navLinks = document.querySelector(".nav-links");
 
-  const year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
+    const updateScrollUI = () => {
+        const y = window.scrollY;
+        header?.classList.toggle("scrolled", y > 25);
+        backTop?.classList.toggle("visible", y > 500);
+    };
+    window.addEventListener("scroll", updateScrollUI, { passive: true });
+    updateScrollUI();
 
-  const progress = document.querySelector(".scroll-progress");
-  const updateProgress = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (progress) progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
-  };
-  window.addEventListener("scroll", updateProgress, { passive: true });
-  updateProgress();
+    backTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  const revealItems = document.querySelectorAll(".section-kicker,.about-grid,.stats-row,.topic-card,.quote-band,.video-card,.insights-panel,.social-row,.contact-grid");
-  revealItems.forEach(item => item.classList.add("reveal"));
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
+    menuToggle?.addEventListener("click", () => {
+        const open = menuToggle.getAttribute("aria-expanded") !== "true";
+        menuToggle.setAttribute("aria-expanded", String(open));
+        navLinks?.classList.toggle("open", open);
+        document.body.classList.toggle("menu-open", open);
+    });
+    navLinks?.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+            navLinks.classList.remove("open");
+            menuToggle?.setAttribute("aria-expanded", "false");
+            document.body.classList.remove("menu-open");
+        });
+    });
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+            }
+        });
     }, { threshold: 0.12 });
-    revealItems.forEach(item => observer.observe(item));
-  } else revealItems.forEach(item => item.classList.add("visible"));
+    document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-  const sections = [...document.querySelectorAll("main section[id]")];
-  const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-  if ("IntersectionObserver" in window) {
+    const sections = document.querySelectorAll("main section[id]");
+    const navItems = document.querySelectorAll(".nav-links a");
     const sectionObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`));
-        }
-      });
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navItems.forEach(link => {
+                    link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
+                });
+            }
+        });
     }, { rootMargin: "-35% 0px -55% 0px" });
     sections.forEach(section => sectionObserver.observe(section));
-  }
 
-  const glow = document.querySelector(".cursor-glow");
-  if (glow && window.matchMedia("(pointer:fine)").matches) {
-    window.addEventListener("pointermove", e => {
-      glow.style.left = `${e.clientX}px`;
-      glow.style.top = `${e.clientY}px`;
-    }, { passive: true });
-  }
+    const glow = document.querySelector(".cursor-glow");
+    if (glow && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        window.addEventListener("pointermove", event => {
+            glow.style.left = `${event.clientX}px`;
+            glow.style.top = `${event.clientY}px`;
+        }, { passive: true });
+    }
 
-  document.querySelectorAll(".topic-card,.social-links a").forEach(card => {
-    card.addEventListener("pointermove", e => {
-      if (window.matchMedia("(pointer:coarse)").matches) return;
-      const r = card.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5;
-      const y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `perspective(700px) rotateX(${-y * 3}deg) rotateY(${x * 3}deg) translateY(-4px)`;
+    document.querySelectorAll(".magnetic").forEach(button => {
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        button.addEventListener("pointermove", event => {
+            const rect = button.getBoundingClientRect();
+            const x = event.clientX - rect.left - rect.width / 2;
+            const y = event.clientY - rect.top - rect.height / 2;
+            button.style.transform = `translate(${x * 0.08}px, ${y * 0.12}px)`;
+        });
+        button.addEventListener("pointerleave", () => button.style.transform = "");
     });
-    card.addEventListener("pointerleave", () => card.style.transform = "");
-  });
 });
